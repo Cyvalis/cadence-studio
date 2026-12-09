@@ -70,7 +70,7 @@ body{background:var(--bg);color:var(--ink);font-family:Arial,Helvetica,sans-seri
       <div class="card span-3"><div class="metric-label">Stream pillars</div><div class="metric">04</div><div class="metric-note">Desk-friendly, chat-first</div></div>
       <div class="card span-3"><div class="metric-label">Energy today</div><div class="metric accent" id="overviewEnergy">NORM</div><div class="metric-note" id="energyRecommendation">Choose your pace in the rail</div></div>
       <div class="card span-7"><div class="row"><div><div class="eyebrow">This week's pulse</div><h2>Progress without weekdays</h2></div><span class="pill" id="weekLabel">Current week</span></div><div id="overviewQuotas" class="stack"></div><div class="row" style="margin-top:12px"><span class="small muted">Reset or archive only when your personal week rolls over.</span><button class="btn smallbtn" id="archiveWeek">Archive week</button></div></div>
-      <div class="card span-5"><div class="eyebrow">Today's best next move</div><h2 id="dailyTitle">One small rep</h2><p class="muted" id="dailyAdvice">Choose a task that fits the energy you actually have.</p><div class="chips"><button class="chip" data-quick="clip">15-sec riff clip</button><button class="chip" data-quick="dump">5-photo dump</button><button class="chip" data-quick="stream">60-min desk stream</button></div></div>
+      <div class="card span-5"><div class="eyebrow">Today's best next move</div><h2 id="dailyTitle">One small rep</h2><p class="muted" id="dailyAdvice">Choose a task that fits the energy you actually have.</p><div class="chips"><button class="chip" data-quick="clip">Short clip</button><button class="chip" data-quick="dump">Photo post</button><button class="chip" data-quick="stream">Plan a stream</button></div><div id="dailyTaskAction" class="small muted"></div></div>
       <div class="card span-12"><div class="row"><div><div class="eyebrow">The 3-cover runway</div><h2>Three releases. One repeatable system.</h2></div><span class="pill">12–16 week waterfall</span></div><div class="grid" id="overviewSongs"></div></div>
     </div>
   </section>
@@ -141,6 +141,8 @@ body{background:var(--bg);color:var(--ink);font-family:Arial,Helvetica,sans-seri
 const $ = id => document.getElementById(id);
 let state;
 let saveTimer;
+let saveRevision=0;
+let saving=false;
 const prompts = {
   weekly: "Run a compassionate weekly check-in. Compare my weekly quota progress with targets, celebrate evidence of progress, identify one bottleneck, and propose a realistic next action based on my shift energy.",
   hooks: "Create 5 strong first-two-second hooks and concise captions for a post-hardcore/progressive metalcore multi-instrument cover. Give variants for TikTok and Instagram Reels, with a natural CTA and no cringe engagement bait.",
@@ -153,7 +155,26 @@ const energyCopy = {
   High: ["High energy", "Use the momentum, protect tomorrow.", "HIGH", "Batch a meaningful recording block, a stream, or two short-form edits—then stop on purpose."]
 };
 function toast(message){const el=$("toast");el.textContent=message;el.style.display="block";setTimeout(()=>el.style.display="none",2600)}
-function persist(){clearTimeout(saveTimer);$("saveState").textContent="● SAVING…";saveTimer=setTimeout(async()=>{try{state=await window.cadence.saveState(state);$("saveState").textContent="● SAVED LOCALLY"}catch(e){$("saveState").textContent="● SAVE ERROR";toast(e.message)}},250)}
+function persist(){
+  saveRevision++;
+  const requestedRevision=saveRevision;
+  clearTimeout(saveTimer);
+  $("saveState").textContent="● SAVING…";
+  saveTimer=setTimeout(async()=>{
+    if(saving)return;
+    saving=true;
+    try{
+      let savedRevision=requestedRevision;
+      while(savedRevision<=saveRevision){
+        const snapshot=JSON.parse(JSON.stringify(state));
+        await window.cadence.saveState(snapshot);
+        if(savedRevision===saveRevision){$("saveState").textContent="● SAVED LOCALLY";break;}
+        savedRevision=saveRevision;
+      }
+    }catch(e){$("saveState").textContent="● SAVE FAILED";toast("Could not save your changes: "+e.message);}
+    finally{saving=false;if(requestedRevision<saveRevision&&$("saveState").textContent!=="● SAVE FAILED")persist();}
+  },300);
+}
 function setEnergy(mode){state.energyMode=mode;document.querySelectorAll("[data-energy]").forEach(b=>b.classList.toggle("active",b.dataset.energy===mode));const c=energyCopy[mode];$("energyLabel").textContent=c[0];$("energyCopy").textContent=c[1];$("overviewEnergy").textContent=c[2];$("energyRecommendation").textContent=c[3];$("quotaEnergyTitle").textContent=c[0];renderRecommendations();renderChatContext();persist()}
 function navigate(page){state.activeTab=page;document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+page));document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===page));$("sectionName").textContent=({overview:"COMMAND OVERVIEW",launchpad:"PRE-2027 LAUNCHPAD",waterfall:"3-COVER WATERFALL",quotas:"SHIFT-PROOF QUOTAS",streams:"DESK STREAM LAB",recovery:"CONTINGENCY & PIVOTS",data:"LOCAL DATA & GITHUB",board:"PRODUCTION BOARD",calendar:"CONTENT CALENDAR",insights:"PROGRESS NOTES"})[page];persist()}
 function weekText(){return state.currentWeek||"Flexible current week"}
@@ -221,7 +242,7 @@ function renderDailyPlan(){
  $("completeDailyTask").onclick=()=>{pick.song.taskDone=pick.song.taskDone||{};pick.song.taskDone[pick.index]=true;pick.song.progress=Math.round(pick.song.tasks.filter((_,i)=>pick.song.taskDone[i]).length/pick.song.tasks.length*100);renderSongs();renderOverview();renderDailyPlan();persist();toast("Milestone completed.")};
 }
 function renderBoard(){
- const cols=["Planning","Pre-production","Tracking","Editing / Mixing","Ready to publish","Released","Delayed"];
+ const cols=["Queued","Planning","Pre-production","Tracking","Editing / Mixing","Ready to publish","Released","Delayed"];
  $("productionBoard").innerHTML=cols.map(status=>'<div class="span-6"><h2>'+status+'</h2>'+state.songs.filter(s=>s.status===status).map(song=>'<div class="card" style="margin:8px 0"><div class="eyebrow">'+escapeHtml(song.releaseMonth)+' release</div><h3>'+escapeHtml(song.name)+'</h3><div class="progress"><i style="width:'+Math.max(0,Math.min(100,Number(song.progress)||0))+'%"></i></div><div class="small muted">'+(Number(song.progress)||0)+'% complete · '+song.tasks.filter((_,i)=>song.taskDone?.[i]).length+'/'+song.tasks.length+' milestones</div></div>').join('')+'</div>').join('');
 }
 function renderCalendar(){
