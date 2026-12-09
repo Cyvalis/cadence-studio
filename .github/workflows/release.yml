@@ -18,9 +18,16 @@ jobs:
           - os: windows-latest
             platform: windows
             command: --win nsis
+            artifact_paths: |
+              release/*.exe
+              release/latest.yml
           - os: macos-latest
             platform: macos
             command: --mac dmg zip
+            artifact_paths: |
+              release/*.dmg
+              release/*.zip
+              release/latest-mac.yml
     runs-on: ${{ matrix.os }}
     steps:
       - name: Check out source
@@ -29,8 +36,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
-          cache: npm
+          node-version: 22
 
       - name: Install dependencies
         run: npm install
@@ -43,13 +49,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: cadence-${{ matrix.platform }}
-          path: |
-            release/*.exe
-            release/*.dmg
-            release/*.zip
-            release/latest.yml
-            release/latest-mac.yml
-          if-no-files-found: ignore
+          path: ${{ matrix.artifact_paths }}
+          if-no-files-found: error
           retention-days: 7
 
   publish:
