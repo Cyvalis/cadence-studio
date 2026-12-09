@@ -9,6 +9,7 @@ contextBridge.exposeInMainWorld("cadence", {
   getOllamaModels: () => ipcRenderer.invoke("ollama:models"),
   askOllama: payload => ipcRenderer.invoke("ollama:chat", payload),
   checkForUpdates: () => ipcRenderer.invoke("updates:check"),
+  downloadUpdate: () => ipcRenderer.invoke("updates:download"),
   installUpdate: () => ipcRenderer.invoke("updates:install"),
   getVersion: () => ipcRenderer.invoke("app:version"),
   onUpdateStatus: callback => {
