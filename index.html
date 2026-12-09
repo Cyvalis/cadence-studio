@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'none'; img-src 'self' data:;">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cadence Studio</title>
+<style>
+:root{--bg:#111214;--panel:#1c1f23;--panel2:#22262b;--line:#30343a;--ink:#ecebe8;--muted:#9a9b98;--terra:#d96b43;--ochre:#d49b42;--sage:#5c9e78;--serif:Georgia,"Times New Roman",serif;--mono:"SFMono-Regular",Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,sans-serif;overflow:hidden}
+button,input,select,textarea{font:inherit}button{cursor:pointer}.app{height:100vh;display:grid;grid-template-columns:214px minmax(500px,1fr) 340px;gap:0}
+.rail{background:#151719;border-right:1px solid var(--line);padding:22px 14px;display:flex;flex-direction:column;gap:18px;min-height:0}
+.brand{padding:3px 10px 17px;border-bottom:1px solid var(--line)}.brand-mark{font:italic 30px var(--serif);letter-spacing:-1px}.brand-sub{font:10px var(--mono);color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-top:3px}
+.eyebrow,.tag,.metric-label{font:10px var(--mono);letter-spacing:1.3px;text-transform:uppercase;color:var(--muted)}
+.energy{background:var(--panel);border:1px solid var(--line);padding:12px;border-radius:8px}.energy strong{display:block;font:17px var(--serif);margin:5px 0 10px}.seg{display:flex;gap:4px}.seg button{flex:1;border:1px solid var(--line);background:transparent;color:var(--muted);padding:7px 2px;border-radius:5px;font:10px var(--mono)}.seg button.active{background:#38251e;border-color:var(--terra);color:#f0b29a}
+nav{display:flex;flex-direction:column;gap:4px}.nav-btn{border:0;background:transparent;color:#b7b8b4;text-align:left;padding:10px 11px;border-radius:5px;font-size:12px}.nav-btn:hover,.nav-btn.active{background:#292d31;color:var(--ink)}.nav-btn.active{box-shadow:inset 2px 0 var(--terra)}
+.rail-foot{margin-top:auto;color:var(--muted);font:10px var(--mono);line-height:1.7;padding:10px}
+.workspace{min-width:0;overflow:auto;padding:28px 34px 48px}.topline{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}.crumb{font:10px var(--mono);color:var(--muted);letter-spacing:1.5px;text-transform:uppercase}.date{font:11px var(--mono);color:var(--muted)}
+h1,h2,h3{font-family:var(--serif);font-weight:400;letter-spacing:-.4px}h1{font-size:38px;margin:5px 0 7px}h2{font-size:25px;margin:0 0 5px}h3{font-size:19px;margin:0 0 8px}.intro{color:var(--muted);max-width:760px;margin:0 0 24px}.page{display:none}.page.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px}.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:17px;min-width:0}.span-3{grid-column:span 3}.span-4{grid-column:span 4}.span-5{grid-column:span 5}.span-6{grid-column:span 6}.span-7{grid-column:span 7}.span-8{grid-column:span 8}.span-12{grid-column:span 12}
+.metric{font:34px var(--mono);letter-spacing:-2px;margin:9px 0 2px}.metric-note{color:var(--muted);font-size:11px}.accent{color:var(--terra)}.ochre{color:var(--ochre)}.sage{color:var(--sage)}
+.progress{height:6px;background:#34383d;border-radius:10px;overflow:hidden;margin:11px 0}.progress>i{display:block;height:100%;background:var(--sage);width:0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.stack{display:flex;flex-direction:column;gap:10px}.muted{color:var(--muted)}.small{font-size:11px}.mono{font-family:var(--mono)}.pill{display:inline-flex;border:1px solid var(--line);padding:3px 7px;border-radius:20px;font:9px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.7px}
+.btn{border:1px solid var(--line);background:#292d31;color:var(--ink);border-radius:5px;padding:8px 11px;font-size:11px}.btn:hover{border-color:var(--terra)}.btn.primary{background:var(--terra);border-color:var(--terra);color:#171310}.btn.ghost{background:transparent}.btn.smallbtn{padding:5px 8px}
+input,select,textarea{width:100%;background:#141618;border:1px solid var(--line);border-radius:5px;color:var(--ink);padding:9px 10px;outline:none}input:focus,select:focus,textarea:focus{border-color:var(--terra)}textarea{resize:vertical;min-height:76px}
+.field{display:flex;flex-direction:column;gap:5px;margin:8px 0}.field label{font:10px var(--mono);letter-spacing:1px;color:var(--muted);text-transform:uppercase}
+.check{display:flex;align-items:flex-start;gap:9px;padding:8px 0;border-bottom:1px solid #2b2f34}.check input{width:auto;margin-top:3px;accent-color:var(--sage)}.check.done span{text-decoration:line-through;color:var(--muted)}
+.taskline{display:flex;gap:9px;align-items:center;padding:8px 0;border-bottom:1px solid #2b2f34}.taskline input{width:auto;accent-color:var(--sage)}.taskline span{flex:1}
+.song{border-left:2px solid var(--terra);padding-left:13px}.song:nth-child(2){border-color:var(--ochre)}.song:nth-child(3){border-color:var(--sage)}
+.quota-row{display:grid;grid-template-columns:1fr 74px 74px;align-items:center;gap:8px;padding:11px 0;border-bottom:1px solid var(--line)}.quota-row input{padding:6px;text-align:center;font-family:var(--mono)}
+.chip{border:1px solid #554033;background:#2b211c;color:#e6b29b;border-radius:30px;padding:7px 10px;font-size:10px}.chips{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+.log-item{border-left:2px solid var(--ochre);padding:7px 10px;background:#191c1f;margin:7px 0;font-size:12px}.empty{color:var(--muted);font-size:12px;padding:12px 0}
+.dock{background:#17191c;border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0;padding:20px 16px}.dock-head{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:2px 0 14px}.dock-title{font:21px var(--serif)}.status-dot{width:7px;height:7px;border-radius:50%;background:var(--ochre);display:inline-block;margin-right:6px}
+.model-row{display:flex;gap:7px;margin:12px 0}.model-row select{flex:1;font-size:11px;padding:7px}.chat-context{font:10px var(--mono);color:var(--muted);padding:8px;background:#202327;border-radius:5px;margin-bottom:10px}
+.chat-log{flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:4px 1px 12px;min-height:140px}.bubble{padding:10px 11px;border-radius:7px;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}.bubble.user{background:#35251f;border:1px solid #5a392c;margin-left:20px}.bubble.assistant{background:#24282c;border:1px solid #343940;margin-right:10px}.bubble .role{font:9px var(--mono);color:var(--muted);text-transform:uppercase;margin-bottom:5px}
+.chat-compose{border-top:1px solid var(--line);padding-top:11px}.chat-compose textarea{min-height:78px;font-size:12px}.chat-actions{display:flex;justify-content:space-between;align-items:center;margin-top:7px}.hint{font-size:9px;color:var(--muted)}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#292d31;border:1px solid var(--line);padding:10px 16px;border-radius:6px;font-size:12px;z-index:9;display:none}
+@media(max-width:1280px){.app{grid-template-columns:190px minmax(420px,1fr) 300px}.workspace{padding:24px 22px}.span-3{grid-column:span 6}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="rail">
+  <div class="brand"><div class="brand-mark">Cadence</div><div class="brand-sub">Studio · 2027</div></div>
+  <div class="energy"><div class="eyebrow">Shift energy mode</div><strong id="energyLabel">Normal pace</strong><div class="seg" id="energyButtons"><button data-energy="Low">Low</button><button data-energy="Normal" class="active">Normal</button><button data-energy="High">High</button></div><p class="small muted" id="energyCopy">Steady progress, flexible timing.</p></div>
+  <nav id="nav">
+    <button class="nav-btn active" data-page="overview">01 &nbsp; Command Overview</button>
+    <button class="nav-btn" data-page="launchpad">02 &nbsp; Pre-2027 Launchpad</button>
+    <button class="nav-btn" data-page="waterfall">03 &nbsp; 3-Cover Waterfall</button>
+    <button class="nav-btn" data-page="quotas">04 &nbsp; Shift-Proof Quotas</button>
+    <button class="nav-btn" data-page="streams">05 &nbsp; Desk Stream Lab</button>
+    <button class="nav-btn" data-page="recovery">06 &nbsp; Contingency & Pivots</button>
+    <button class="nav-btn" data-page="data">07 &nbsp; Local Data & GitHub</button>
+  </nav>
+  <div class="rail-foot">LOCAL-FIRST WORKSPACE<br><span id="saveState">● SAVED LOCALLY</span><br>NO FIXED WEEKDAYS REQUIRED</div>
+</aside>
+
+<main class="workspace">
+  <div class="topline"><div class="crumb">2027 CONTENT STRATEGY / <span id="sectionName">COMMAND OVERVIEW</span></div><div class="date" id="today"></div></div>
+
+  <section class="page active" id="page-overview">
+    <div class="eyebrow">The year is a body of work</div><h1>Make the work.<br><em>Keep the cadence.</em></h1>
+    <p class="intro">A shift-proof operating system for Twitch, music covers and short-form content. The goal is consistency across a rotating life—not consistency on a fixed weekday.</p>
+    <div class="grid">
+      <div class="card span-3"><div class="metric-label">Cover releases</div><div class="metric">03</div><div class="metric-note">April · August · December</div></div>
+      <div class="card span-3"><div class="metric-label">Downstream riff reels</div><div class="metric">15</div><div class="metric-note">Five from each full cover</div></div>
+      <div class="card span-3"><div class="metric-label">Stream pillars</div><div class="metric">04</div><div class="metric-note">Desk-friendly, chat-first</div></div>
+      <div class="card span-3"><div class="metric-label">Energy today</div><div class="metric accent" id="overviewEnergy">NORM</div><div class="metric-note" id="energyRecommendation">Choose your pace in the rail</div></div>
+      <div class="card span-7"><div class="row"><div><div class="eyebrow">This week's pulse</div><h2>Progress without weekdays</h2></div><span class="pill" id="weekLabel">Current week</span></div><div id="overviewQuotas" class="stack"></div><div class="row" style="margin-top:12px"><span class="small muted">Reset or archive only when your personal week rolls over.</span><button class="btn smallbtn" id="archiveWeek">Archive week</button></div></div>
+      <div class="card span-5"><div class="eyebrow">Today's best next move</div><h2 id="dailyTitle">One small rep</h2><p class="muted" id="dailyAdvice">Choose a task that fits the energy you actually have.</p><div class="chips"><button class="chip" data-quick="clip">15-sec riff clip</button><button class="chip" data-quick="dump">5-photo dump</button><button class="chip" data-quick="stream">60-min desk stream</button></div></div>
+      <div class="card span-12"><div class="row"><div><div class="eyebrow">The 3-cover runway</div><h2>Three releases. One repeatable system.</h2></div><span class="pill">12–16 week waterfall</span></div><div class="grid" id="overviewSongs"></div></div>
+    </div>
+  </section>
+
+  <section class="page" id="page-launchpad">
+    <div class="eyebrow">Before the first downbeat</div><h1>Pre-2027 Launchpad</h1><p class="intro">Build the repeatable infrastructure before the calendar gets loud. Tick things off in any order; no weekday assumptions.</p>
+    <div class="grid"><div class="card span-8"><div class="row"><h2>Launch checklist</h2><span class="pill" id="launchCount">0 / 5 complete</span></div><div id="preTasks"></div></div><div class="card span-4"><div class="eyebrow">Operating principle</div><h2>Make starting frictionless.</h2><p class="muted">Keep a Pro Tools session template, a repeatable filming angle, a caption bank and a stream scene ready. Your available energy changes; the entry point should stay simple.</p><div class="progress"><i id="launchProgress"></i></div><p class="small muted">Progress is saved automatically on this device.</p></div></div>
+  </section>
+
+  <section class="page" id="page-waterfall">
+    <div class="eyebrow">April / August / December</div><h1>The 3-Cover Waterfall</h1><p class="intro">Each multi-instrument cover becomes a 12–16 week content engine: WIP proof, full release, five downstream riffs and bridge-period personality posts.</p>
+    <div class="stack" id="songEditor"></div>
+    <div class="card" style="margin-top:13px"><div class="row"><h2>Five downstream riffs per cover</h2><span class="pill">15 total in 2027</span></div><p class="muted small">Track each format per song after the full-cover drop.</p><div id="waterfallGrid" class="grid"></div></div>
+    <div class="card" style="margin-top:13px"><h2>Bridge-period bank</h2><p class="muted small">Low-pressure connective tissue between major releases.</p><div id="bridgeIdeas"></div><div class="row"><input id="bridgeInput" placeholder="Add a candid photo dump or standalone riff idea"><button class="btn" id="addBridge">Add idea</button></div></div>
+  </section>
+
+  <section class="page" id="page-quotas">
+    <div class="eyebrow">Output measured in reps, not weekdays</div><h1>Shift-Proof Quotas</h1><p class="intro">Set weekly targets, then make progress whenever the rota gives you room. A hard shift does not create debt or guilt.</p>
+    <div class="grid"><div class="card span-7"><div class="row"><h2>Weekly quota ledger</h2><span class="pill">Flexible week</span></div><div class="quota-row"><span>Livestream sessions</span><input type="number" min="0" id="target-streams"><input type="number" min="0" id="done-streams"></div><div class="quota-row"><span>Short-form posts</span><input type="number" min="0" id="target-shortForm"><input type="number" min="0" id="done-shortForm"></div><div class="quota-row"><span>Music progress blocks</span><input type="number" min="0" id="target-musicProgress"><input type="number" min="0" id="done-musicProgress"></div><div class="quota-row"><span>Community / engagement reps</span><input type="number" min="0" id="target-community"><input type="number" min="0" id="done-community"></div><div class="row small muted"><span>Target</span><span>Completed</span></div><p class="small muted">Edit either column. A progress block can be 20 minutes of tracking, editing or arranging.</p></div>
+    <div class="card span-5"><div class="eyebrow">Energy-aware recommendations</div><h2 id="quotaEnergyTitle">Normal energy</h2><div id="quotaRecommendations" class="stack"></div><hr style="border:0;border-top:1px solid var(--line);margin:15px 0"><div class="field"><label>Current week label (optional)</label><input id="currentWeek" placeholder="e.g. Rota cycle 04 / 12–18 Jan"></div></div></div>
+  </section>
+
+  <section class="page" id="page-streams">
+    <div class="eyebrow">Desk-friendly / community-first</div><h1>Desk Stream Lab</h1><p class="intro">A live notification should promise a reason to hang out. Keep the format interactive, bounded and easy to explain in one sentence.</p>
+    <div class="grid" id="streamPillars"></div>
+    <div class="card span-12" style="margin-top:13px"><div class="row"><h2>Stream hook scratchpad</h2><span class="pill">Save title + premise</span></div><div class="grid"><div class="span-5"><div class="field"><label>Stream title / hook</label><input id="hookTitle" placeholder="Chat builds my worst possible loadout"></div></div><div class="span-7"><div class="field"><label>Interactive premise</label><input id="hookBody" placeholder="Viewers vote on constraints; every death adds a new rule…"></div></div></div><button class="btn primary" id="addHook">Save stream hook</button><div id="hookList" style="margin-top:10px"></div></div>
+  </section>
+
+  <section class="page" id="page-recovery">
+    <div class="eyebrow">No shame spiral / choose the smallest viable rep</div><h1>Contingency & Pivots</h1><p class="intro">Recovery is part of the system. Pick the situation and use the protocol as a permission slip to reduce scope.</p>
+    <div class="grid">
+      <div class="card span-6"><div class="eyebrow accent">01 / Shift wiped me out</div><h2>Downgrade, don't disappear.</h2><p class="muted">Replace a planned 3-hour stream with one 15-second riff clip or a five-photo dump. No makeup session required.</p><button class="btn" data-protocol="shift">Log shift recovery</button></div>
+      <div class="card span-6"><div class="eyebrow ochre">02 / Full cover slips</div><h2>Extend the bridge.</h2><p class="muted">Keep the audience warm with standalone riff reels, WIP tone tests and candid monthly dumps. Move the release milestone; don't compress the mix.</p><button class="btn" data-protocol="cover">Log cover delay</button></div>
+      <div class="card span-6"><div class="eyebrow">03 / Game feels dead</div><h2>The 3-Stream Rule.</h2><p class="muted">Give a format three intentional streams with distinct hooks. If chat energy and your own enjoyment stay low, pivot the pillar or game.</p><button class="btn" data-protocol="game">Log 3-stream pivot</button></div>
+      <div class="card span-6"><div class="eyebrow sage">04 / Reels stall under 500 views</div><h2>Rewrite the first two seconds.</h2><p class="muted">Lead with the payoff, a sharp question or a surprising sound. Test a new opening before changing the whole concept.</p><button class="btn" data-protocol="reel">Log hook rewrite</button></div>
+      <div class="card span-12"><div class="row"><h2>Pivot log</h2><span class="pill">Local record</span></div><div id="pivotList"></div></div>
+    </div>
+  </section>
+
+  <section class="page" id="page-data">
+    <div class="eyebrow">Your data stays on this machine</div><h1>Local Data & GitHub</h1><p class="intro">Cadence Studio writes a JSON state file in Electron's user data directory and keeps up to 30 daily snapshots. Export backups before changing machines.</p>
+    <div class="grid">
+      <div class="card span-6"><div class="eyebrow">Local persistence</div><h2>State & backups</h2><p class="muted small">The app autosaves after changes. Daily rolling snapshots are created on launch and retained for 30 days.</p><div class="stack"><button class="btn" id="openFolder">Open local data folder</button><button class="btn" id="exportBackup">Export JSON backup</button><button class="btn" id="importBackup">Import / restore JSON backup</button></div><p class="small muted" id="dataMessage">Storage location is managed by Electron.</p></div>
+      <div class="card span-6"><div class="eyebrow">Release channel</div><h2>GitHub Releases</h2><div class="row"><span class="small muted">Installed version</span><strong class="mono" id="version">—</strong></div><div class="row" style="margin:12px 0"><span class="small muted">Update status</span><span class="pill" id="updateStatus">Not checked</span></div><p class="small muted" id="updateMessage">Packaged builds check GitHub Releases automatically.</p><div class="stack"><button class="btn" id="checkUpdates">Check for Updates</button><button class="btn primary" id="installUpdate" style="display:none">Restart and install update</button></div><p class="small muted">Repository: YOUR_GITHUB_USERNAME / cadence-studio</p></div>
+      <div class="card span-12"><div class="eyebrow">Release checklist</div><h2>First build from GitHub</h2><ol class="muted small"><li>Replace YOUR_GITHUB_USERNAME in package.json and README instructions.</li><li>Push the repository's main branch to GitHub.</li><li>Create and push a tag such as <code>v1.0.0</code>.</li><li>The release workflow builds Windows NSIS and macOS DMG/ZIP assets and publishes a GitHub Release.</li><li>Installers check for later releases through electron-updater.</li></ol><p class="small muted">Unsigned macOS builds may show Gatekeeper warnings. For public distribution, configure Apple Developer ID signing and notarization secrets.</p></div>
+    </div>
+  </section>
+</main>
+
+<aside class="dock">
+  <div class="dock-head"><div><div class="eyebrow">Local model / strategy partner</div><div class="dock-title">Studio Manager</div></div><span class="pill"><i class="status-dot"></i>OLLAMA</span></div>
+  <div class="model-row"><select id="modelSelect"><option value="">Detecting models…</option></select><button class="btn smallbtn" id="refreshModels">↻</button></div>
+  <div class="chat-context" id="chatContext">Context: loading your strategy…</div>
+  <div class="chips">
+    <button class="chip" data-prompt="weekly">Weekly Check-In</button>
+    <button class="chip" data-prompt="hooks">Reel Captions & Hooks</button>
+    <button class="chip" data-prompt="titles">Twitch Stream Titles</button>
+    <button class="chip" data-prompt="rescue">Shift Burnout Rescue</button>
+  </div>
+  <div class="chat-log" id="chatLog"><div class="bubble assistant"><div class="role">Studio Manager</div>I'm your local content strategy partner. Select an Ollama model above, then ask for a plan, hook, title or low-energy next step. Your app context is included with each request.</div></div>
+  <div class="chat-compose"><textarea id="chatInput" placeholder="Ask your Studio Manager…"></textarea><div class="chat-actions"><span class="hint">Runs locally via Ollama · no cloud API</span><button class="btn primary" id="sendChat">Send ↗</button></div></div>
+</aside>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const $ = id => document.getElementById(id);
+let state;
+let saveTimer;
+const prompts = {
+  weekly: "Run a compassionate weekly check-in. Compare my weekly quota progress with targets, celebrate evidence of progress, identify one bottleneck, and propose a realistic next action based on my shift energy.",
+  hooks: "Create 5 strong first-two-second hooks and concise captions for a post-hardcore/progressive metalcore multi-instrument cover. Give variants for TikTok and Instagram Reels, with a natural CTA and no cringe engagement bait.",
+  titles: "Give me 8 clickable Twitch stream titles and a one-sentence interactive premise. Rotate among the four desk-friendly pillars and make the live notification feel like an event.",
+  rescue: "I'm depleted from rotating retail shifts. Design a guilt-free rescue plan for today using the smallest viable rep. If needed, downgrade a stream to a 15-second riff clip or five-photo dump."
+};
+const energyCopy = {
+  Low: ["Low energy", "Recovery pace. One tiny rep is enough.", "LOW", "Choose a 10–20 minute task: capture a riff, reply to chat, or prep a stream hook."],
+  Normal: ["Normal pace", "Steady progress, flexible timing.", "NORM", "One focused block plus a small audience touchpoint is a solid day."],
+  High: ["High energy", "Use the momentum, protect tomorrow.", "HIGH", "Batch a meaningful recording block, a stream, or two short-form edits—then stop on purpose."]
+};
+function toast(message){const el=$("toast");el.textContent=message;el.style.display="block";setTimeout(()=>el.style.display="none",2600)}
+function persist(){clearTimeout(saveTimer);$("saveState").textContent="● SAVING…";saveTimer=setTimeout(async()=>{try{state=await window.cadence.saveState(state);$("saveState").textContent="● SAVED LOCALLY"}catch(e){$("saveState").textContent="● SAVE ERROR";toast(e.message)}},250)}
+function setEnergy(mode){state.energyMode=mode;document.querySelectorAll("[data-energy]").forEach(b=>b.classList.toggle("active",b.dataset.energy===mode));const c=energyCopy[mode];$("energyLabel").textContent=c[0];$("energyCopy").textContent=c[1];$("overviewEnergy").textContent=c[2];$("energyRecommendation").textContent=c[3];$("quotaEnergyTitle").textContent=c[0];renderRecommendations();renderChatContext();persist()}
+function navigate(page){state.activeTab=page;document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+page));document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===page));$("sectionName").textContent=({overview:"COMMAND OVERVIEW",launchpad:"PRE-2027 LAUNCHPAD",waterfall:"3-COVER WATERFALL",quotas:"SHIFT-PROOF QUOTAS",streams:"DESK STREAM LAB",recovery:"CONTINGENCY & PIVOTS",data:"LOCAL DATA & GITHUB"})[page];persist()}
+function weekText(){return state.currentWeek||"Flexible current week"}
+function quotaKeys(){return [["streams","Livestream sessions"],["shortForm","Short-form posts"],["musicProgress","Music progress blocks"],["community","Community / engagement reps"]]}
+function renderOverview(){
+  $("weekLabel").textContent=weekText();
+  $("overviewQuotas").innerHTML=quotaKeys().map(([k,label])=>{let t=Number(state.quotas[k]||0),d=Number(state.weeklyProgress[k]||0),pct=t?Math.min(100,d/t*100):0;return `<div><div class="row"><span class="small">${label}</span><span class="mono small">${d} / ${t}</span></div><div class="progress"><i style="width:${pct}%"></i></div></div>`}).join("");
+  $("overviewSongs").innerHTML=state.songs.map(s=>`<div class="span-4 song"><div class="eyebrow">${s.releaseMonth} release</div><h3>${escapeHtml(s.name)}</h3><div class="progress"><i style="width:${Number(s.progress)||0}%"></i></div><div class="row"><span class="small muted">${s.status}</span><span class="mono small">${Number(s.progress)||0}%</span></div></div>`).join("");
+}
+function renderLaunchpad(){
+  const done=state.preSeason.filter(t=>t.done).length,total=state.preSeason.length;
+  $("launchCount").textContent=`${done} / ${total} complete`;$("launchProgress").style.width=(total?done/total*100:0)+"%";
+  $("preTasks").innerHTML=state.preSeason.map(t=>`<label class="check ${t.done?"done":""}"><input type="checkbox" data-pre="${t.id}" ${t.done?"checked":""}><span>${escapeHtml(t.title)}</span></label>`).join("");
+  document.querySelectorAll("[data-pre]").forEach(el=>el.addEventListener("change",()=>{const t=state.preSeason.find(x=>x.id===el.dataset.pre);if(t)t.done=el.checked;renderLaunchpad();persist()}));
+}
+function renderSongs(){
+  $("songEditor").innerHTML=state.songs.map((s,i)=>`<div class="card song"><div class="row"><div><div class="eyebrow">Cover 0${i+1} · ${s.releaseMonth} 2027</div><h2>${escapeHtml(s.name)}</h2></div><span class="pill">${escapeHtml(s.status)}</span></div><div class="grid"><div class="span-5"><div class="field"><label>Song / artist name</label><input data-song-name="${s.id}" value="${escapeAttr(s.name)}"></div><div class="field"><label>Status</label><select data-song-status="${s.id}">${["Planning","Pre-production","Tracking","Editing / Mixing","Ready to publish","Released","Delayed"].map(v=>`<option ${s.status===v?"selected":""}>${v}</option>`).join("")}</select></div><div class="field"><label>Overall progress · %</label><input type="number" min="0" max="100" data-song-progress="${s.id}" value="${Number(s.progress)||0}"></div></div><div class="span-7"><div class="eyebrow">Production milestones</div>${s.tasks.map((task,j)=>`<label class="taskline"><input type="checkbox" data-song-task="${s.id}" data-task-index="${j}" ${s.taskDone?.[j]?"checked":""}><span>${escapeHtml(task)}</span></label>`).join("")}</div></div></div>`).join("");
+  document.querySelectorAll("[data-song-name]").forEach(el=>el.addEventListener("change",()=>{let s=state.songs.find(x=>x.id===el.dataset.songName);s.name=el.value;renderOverview();persist()}));
+  document.querySelectorAll("[data-song-status]").forEach(el=>el.addEventListener("change",()=>{state.songs.find(x=>x.id===el.dataset.songStatus).status=el.value;renderSongs();renderOverview();persist()}));
+  document.querySelectorAll("[data-song-progress]").forEach(el=>el.addEventListener("change",()=>{state.songs.find(x=>x.id===el.dataset.songProgress).progress=Math.max(0,Math.min(100,Number(el.value)||0));renderOverview();persist()}));
+  document.querySelectorAll("[data-song-task]").forEach(el=>el.addEventListener("change",()=>{let s=state.songs.find(x=>x.id===el.dataset.songTask);s.taskDone=s.taskDone||{};s.taskDone[el.dataset.taskIndex]=el.checked;persist()}));
+  renderWaterfall();
+}
+function renderWaterfall(){
+  $("waterfallGrid").innerHTML=state.songs.map(s=>`<div class="card span-4"><div class="eyebrow">${escapeHtml(s.name)}</div>${state.waterfall.downstream.map((item,i)=>{let key=s.id+"-"+i;return `<label class="check ${state.waterfall.completed[key]?"done":""}"><input type="checkbox" data-water="${key}" ${state.waterfall.completed[key]?"checked":""}><span>${escapeHtml(item)}</span></label>`}).join("")}</div>`).join("");
+  document.querySelectorAll("[data-water]").forEach(el=>el.addEventListener("change",()=>{state.waterfall.completed[el.dataset.water]=el.checked;renderWaterfall();persist()}));
+  $("bridgeIdeas").innerHTML=state.waterfall.bridgeIdeas.map((v,i)=>`<div class="taskline"><span>${escapeHtml(v)}</span><button class="btn smallbtn" data-remove-bridge="${i}">Remove</button></div>`).join("");
+  document.querySelectorAll("[data-remove-bridge]").forEach(el=>el.addEventListener("click",()=>{state.waterfall.bridgeIdeas.splice(Number(el.dataset.removeBridge),1);renderWaterfall();persist()}));
+}
+function renderQuotas(){
+  quotaKeys().forEach(([k])=>{$("target-"+k).value=state.quotas[k]??0;$("done-"+k).value=state.weeklyProgress[k]??0});
+  ["streams","shortForm","musicProgress","community"].forEach(k=>{["target-","done-"].forEach(prefix=>$(prefix+k).onchange=()=>{let v=Math.max(0,Number($(prefix+k).value)||0);if(prefix==="target-")state.quotas[k]=v;else state.weeklyProgress[k]=v;renderOverview();renderChatContext();persist()})});
+  $("currentWeek").value=state.currentWeek||"";
+  $("currentWeek").onchange=()=>{state.currentWeek=$("currentWeek").value;renderOverview();renderChatContext();persist()};
+  renderRecommendations();
+}
+function renderRecommendations(){
+  const map={Low:["10-minute riff capture or tone note","Reply to three comments / DMs","Write one stream hook; no live session required"],Normal:["One 30–60 minute music progress block","One short-form post or edit","A 60–90 minute interactive desk stream if the rota allows"],High:["Batch two riff reels from the current cover","Run a 60–90 minute Watch Me Cook stream","Schedule a full recording / mix block and capture WIP footage"]};
+  $("quotaRecommendations").innerHTML=map[state.energyMode].map(x=>`<div class="taskline"><span>${x}</span></div>`).join("");
+}
+function renderStreams(){
+  $("streamPillars").innerHTML=state.streamPillars.map((p,i)=>`<div class="card span-6"><div class="eyebrow">Pillar 0${i+1}</div><h2>${escapeHtml(p.name)}</h2><p class="muted">${escapeHtml(p.detail)}</p><span class="pill">${["Low-focus / chat-first","Music progress double-dip","Short challenge format","Viewer stakes / predictions"][i]}</span></div>`).join("");
+  $("hookList").innerHTML=state.streamHooks.length?state.streamHooks.slice().reverse().map((h,i)=>`<div class="log-item"><div class="row"><strong>${escapeHtml(h.title)}</strong><button class="btn smallbtn" data-hook-remove="${state.streamHooks.length-1-i}">Remove</button></div><div class="muted small">${escapeHtml(h.body)}</div></div>`).join(""):'<div class="empty">No saved hooks yet. Give chat a clear reason to click Live.</div>';
+  document.querySelectorAll("[data-hook-remove]").forEach(el=>el.onclick=()=>{state.streamHooks.splice(Number(el.dataset.hookRemove),1);renderStreams();persist()});
+}
+function renderPivots(){$("pivotList").innerHTML=state.pivotLogs.length?state.pivotLogs.slice().reverse().map(p=>`<div class="log-item"><div class="row"><strong>${escapeHtml(p.title)}</strong><span class="small muted">${new Date(p.date).toLocaleDateString()}</span></div><div class="muted">${escapeHtml(p.detail)}</div></div>`).join(""):'<div class="empty">No pivots logged. A recovery choice is a strategy choice.</div>'}
+function addPivot(type){
+  const data={
+    shift:["Shift recovery","Reduced the planned long session to one 15-second riff clip or five-photo dump. No catch-up debt."],
+    cover:["Cover release delayed","Extended the bridge period with WIP tone tests and standalone riff reels; protected recording and mix quality."],
+    game:["3-Stream Rule review","Logged a deliberate review after three streams. Check chat participation, your enjoyment and the strength of the hook before pivoting."],
+    reel:["First-two-second hook rewrite","Reworked the opening to lead with the payoff, surprising sound or a sharp question. Test the opening before abandoning the concept."]
+  }[type];state.pivotLogs.push({title:data[0],detail:data[1],date:new Date().toISOString()});renderPivots();persist();toast("Recovery protocol logged.");
+}
+function renderChatContext(){
+  const done=state.preSeason.filter(x=>x.done).length;
+  const covers=state.songs.map(s=>`${s.name}: ${s.status}, ${s.progress}%`).join(" · ");
+  const q=quotaKeys().map(([k,l])=>`${l} ${state.weeklyProgress[k]||0}/${state.quotas[k]||0}`).join("; ");
+  $("chatContext").textContent=`${state.energyMode.toUpperCase()} ENERGY · ${weekText()} · Launchpad ${done}/${state.preSeason.length} · ${q}`;
+  return `Current shift energy: ${state.energyMode}. Current week: ${weekText()}. Pre-season completion: ${done}/${state.preSeason.length}. Cover progress: ${covers}. Weekly quotas: ${q}. Strategy: three full multi-instrument covers in April, August and December; five downstream riff reels per cover; bridge periods use candid photo dumps and 20–30 second standalone riff reels. Stream pillars: clicker challenges, 60–90 minute Pro Tools cover streams, chat-driven Minecraft, and Tarkov PvE with viewer stakes. Rotating retail shifts include 5:30 AM starts and late finishes around midnight; do not assume fixed weekdays. Adapt recommendations without guilt.`;
+}
+function escapeHtml(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function escapeAttr(v){return escapeHtml(v)}
+function renderAll(){setEnergy(state.energyMode||"Normal");renderOverview();renderLaunchpad();renderSongs();renderQuotas();renderStreams();renderPivots();renderChatContext();navigate(state.activeTab||"overview")}
+function renderChat(){
+  const log=$("chatLog");log.innerHTML=state.chatHistory.map(m=>`<div class="bubble ${m.role==="user"?"user":"assistant"}"><div class="role">${m.role==="user"?"You":"Studio Manager"}</div>${escapeHtml(m.content)}</div>`).join("");log.scrollTop=log.scrollHeight;
+}
+async function loadModels(){
+  const sel=$("modelSelect");sel.innerHTML='<option value="">Connecting to Ollama…</option>';
+  try{const models=await window.cadence.getOllamaModels();sel.innerHTML=models.length?models.map(m=>`<option value="${escapeAttr(m.name)}">${escapeHtml(m.name)}</option>`).join(""):'<option value="">No models found</option>';if(!models.length)toast("Ollama is reachable, but no models are installed.");}
+  catch(e){sel.innerHTML='<option value="">Ollama unavailable</option>';toast("Start Ollama and pull a model to use the AI Manager.");}
+}
+async function sendChat(prefill){
+  const text=(prefill||$("chatInput").value).trim();if(!text)return;
+  const model=$("modelSelect").value;if(!model){toast("Select an installed Ollama model first.");return}
+  state.chatHistory.push({role:"user",content:text});$("chatInput").value="";renderChat();persist();
+  const btn=$("sendChat");btn.disabled=true;btn.textContent="Thinking…";
+  try{
+    const answer=await window.cadence.askOllama({model,system:"You are Cadence Studio's practical Content Strategy & Social Media Manager. Be specific, warm, direct and non-guilting. Never prescribe fixed weekdays. Respect rotating retail shifts and adapt output to energy mode. Prioritize chat engagement on Twitch and the 3-Cover Waterfall. Use the following live app context:\n\n"+renderChatContext(),messages:state.chatHistory.slice(-24)});
+    state.chatHistory.push({role:"assistant",content:answer});renderChat();persist();
+  }catch(e){state.chatHistory.push({role:"assistant",content:"I couldn't reach Ollama: "+e.message+". Check that Ollama is running at 127.0.0.1:11434 and that the selected model is installed."});renderChat()}
+  finally{btn.disabled=false;btn.textContent="Send ↗"}
+}
+document.querySelectorAll(".nav-btn").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.page)));
+document.querySelectorAll("[data-energy]").forEach(b=>b.addEventListener("click",()=>setEnergy(b.dataset.energy)));
+document.querySelectorAll("[data-quick]").forEach(b=>b.addEventListener("click",()=>{const tasks={clip:"Capture one 15-second riff clip. Keep the best take, add a simple opening hook and stop.",dump:"Choose five photos from the desk, studio or week. Add one candid caption and publish without over-editing.",stream:"Run a bounded 60-minute desk stream with one chat decision every 10 minutes."};$("dailyTitle").textContent=b.textContent;$("dailyAdvice").textContent=tasks[b.dataset.quick];toast("Small-rep plan selected.")}));
+$("archiveWeek").onclick=()=>{state.archivedWeeks.push({label:weekText(),date:new Date().toISOString(),quotas:structuredClone(state.quotas),progress:structuredClone(state.weeklyProgress)});state.weeklyProgress={streams:0,shortForm:0,musicProgress:0,community:0};renderOverview();renderQuotas();persist();toast("Week archived. Fresh progress ledger started.")};
+$("addBridge").onclick=()=>{const v=$("bridgeInput").value.trim();if(v){state.waterfall.bridgeIdeas.push(v);$("bridgeInput").value="";renderWaterfall();persist()}};
+$("addHook").onclick=()=>{const title=$("hookTitle").value.trim(),body=$("hookBody").value.trim();if(!title||!body){toast("Add both a title and an interactive premise.");return}state.streamHooks.push({title,body,date:new Date().toISOString()});$("hookTitle").value="";$("hookBody").value="";renderStreams();persist()};
+document.querySelectorAll("[data-protocol]").forEach(b=>b.addEventListener("click",()=>addPivot(b.dataset.protocol)));
+document.querySelectorAll("[data-prompt]").forEach(b=>b.addEventListener("click",()=>sendChat(prompts[b.dataset.prompt])));
+$("sendChat").onclick=()=>sendChat();$("chatInput").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendChat()}});
+$("refreshModels").onclick=loadModels;
+$("openFolder").onclick=async()=>{const err=await window.cadence.openDataFolder();$("dataMessage").textContent=err||"Opened local data folder."};
+$("exportBackup").onclick=async()=>{const r=await window.cadence.exportBackup(state);if(!r.canceled){$("dataMessage").textContent="Backup exported: "+r.filePath;toast("Backup exported.")}};
+$("importBackup").onclick=async()=>{if(!confirm("Restore this backup? Current app state will be replaced."))return;try{const r=await window.cadence.importBackup();if(!r.canceled){state=r.state;renderAll();renderChat();toast("Backup restored.")}}catch(e){toast("Import failed: "+e.message)}};
+$("checkUpdates").onclick=async()=>{try{const s=await window.cadence.checkForUpdates();$("updateMessage").textContent=s.message}catch(e){$("updateMessage").textContent=e.message}};
+$("installUpdate").onclick=()=>window.cadence.installUpdate();
+window.cadence.onUpdateStatus(s=>{$("updateStatus").textContent=s.status.toUpperCase();$("updateMessage").textContent=s.message;$("installUpdate").style.display=s.status==="downloaded"?"block":"none"});
+(async()=>{
+  $("today").textContent=new Date().toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric",year:"numeric"});
+  try{state=await window.cadence.loadState();renderAll();renderChat();await loadModels();$("version").textContent=await window.cadence.getVersion()}catch(e){toast("Could not load local state: "+e.message)}
+})();
+</script>
+</body>
+</html>
