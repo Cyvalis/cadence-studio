@@ -17,9 +17,6 @@ A local-first Electron desktop app for planning a 2027 content strategy across T
 - Local JSON persistence, daily snapshots (30 retained), and import/export backups.
 - Optional local Ollama model discovery and chat via `127.0.0.1:11434`.
 - GitHub Releases update checks in packaged builds.
-- A next-step suggestion based on unfinished cover milestones and current energy.
-- A production overview, lightweight content calendar and progress summaries.
-- Versioned local state migrations and recovery from a damaged state file using retained backups.
 
 ## Requirements and local development
 
@@ -42,10 +39,9 @@ ollama pull llama3.2
 
 ```bash
 npm run dist:win
-(macOS packaging is not part of the current release workflow.)
 ```
 
-Build each platform on its own OS. The GitHub Actions workflow does this automatically.
+The current GitHub Actions workflow builds the Windows installer.
 
 ## GitHub releases
 
@@ -62,7 +58,7 @@ git tag v1.0.2
 git push origin v1.0.2
 ```
 
-The workflow requires the repository Actions token to have Contents: write permission; this is declared in the workflow. Watch the **Actions** tab for both platform builds and the publish job.
+The workflow requires the repository Actions token to have Contents: write permission; this is declared in the workflow. Watch the **Actions** tab for the Windows build and publish job.
 
 ## Data and privacy
 
@@ -73,7 +69,6 @@ The renderer runs with Node integration disabled and context isolation enabled. 
 ## Update and distribution caveats
 
 - Packaged builds check GitHub Releases. Updates are downloaded only when requested by the updater flow; after download, restart to install.
-- The current release workflow publishes Windows installers only. Windows installers are unsigned, so SmartScreen may show a warning.
 - Windows installers are currently unsigned, so SmartScreen may show a warning.
 - Do not overwrite a published release. Increment the package version and use a new tag.
 
