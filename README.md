@@ -17,11 +17,14 @@ A local-first Electron desktop app for planning a 2027 content strategy across T
 - Local JSON persistence, daily snapshots (30 retained), and import/export backups.
 - Optional local Ollama model discovery and chat via `127.0.0.1:11434`.
 - GitHub Releases update checks in packaged builds.
+- A next-step suggestion based on unfinished cover milestones and current energy.
+- A production overview, lightweight content calendar and progress summaries.
+- Versioned local state migrations and recovery from a damaged state file using retained backups.
 
 ## Requirements and local development
 
 - Node.js 20+ and npm.
-- Windows or macOS for desktop builds.
+- Windows for the currently supported desktop installer.
 - Optional: Ollama with at least one model installed.
 
 ```bash
@@ -39,14 +42,14 @@ ollama pull llama3.2
 
 ```bash
 npm run dist:win
-npm run dist:mac
+(macOS packaging is not part of the current release workflow.)
 ```
 
 Build each platform on its own OS. The GitHub Actions workflow does this automatically.
 
 ## GitHub releases
 
-This repository is configured for owner `Cyvalis` and repo `cadence-studio`. The workflow at `.github/workflows/release.yml` runs when a version tag matching `v*` is pushed. It builds a Windows x64 NSIS installer and macOS DMG/ZIP, then attaches the assets and updater metadata to a GitHub Release.
+This repository is configured for owner `Cyvalis` and repo `cadence-studio`. The workflow at `.github/workflows/release.yml` runs when a version tag matching `v*` is pushed. It builds a Windows x64 NSIS installer and attaches the installer and updater metadata to a GitHub Release.
 
 To publish the next version:
 
@@ -70,8 +73,7 @@ The renderer runs with Node integration disabled and context isolation enabled. 
 ## Update and distribution caveats
 
 - Packaged builds check GitHub Releases. Updates are downloaded only when requested by the updater flow; after download, restart to install.
-- macOS artifacts are currently unsigned and not notarized. Gatekeeper may block them; users may need to approve the app manually in macOS Privacy & Security. For seamless public distribution, configure Developer ID signing and notarization.
-- macOS auto-update generally requires signed application builds; treat macOS update support as unverified until signing/notarization is configured.
+- The current release workflow publishes Windows installers only. Windows installers are unsigned, so SmartScreen may show a warning.
 - Windows installers are currently unsigned, so SmartScreen may show a warning.
 - Do not overwrite a published release. Increment the package version and use a new tag.
 
