@@ -195,7 +195,7 @@ function renderSongs(){
   document.querySelectorAll("[data-song-name]").forEach(el=>el.addEventListener("change",()=>{let s=state.songs.find(x=>x.id===el.dataset.songName);s.name=el.value;renderOverview();persist()}));
   document.querySelectorAll("[data-song-status]").forEach(el=>el.addEventListener("change",()=>{state.songs.find(x=>x.id===el.dataset.songStatus).status=el.value;renderSongs();renderOverview();persist()}));
   document.querySelectorAll("[data-song-progress]").forEach(el=>el.addEventListener("change",()=>{state.songs.find(x=>x.id===el.dataset.songProgress).progress=Math.max(0,Math.min(100,Number(el.value)||0));renderOverview();persist()}));
-  document.querySelectorAll("[data-song-task]").forEach(el=>el.addEventListener("change",()=>{let s=state.songs.find(x=>x.id===el.dataset.songTask);s.taskDone=s.taskDone||{};s.taskDone[el.dataset.taskIndex]=el.checked;persist()}));
+  document.querySelectorAll("[data-song-task]").forEach(el=>el.addEventListener("change",()=>{let s=state.songs.find(x=>x.id===el.dataset.songTask);s.taskDone=s.taskDone||{};s.taskDone[el.dataset.taskIndex]=el.checked;s.progress=Math.round(s.tasks.filter((_,i)=>s.taskDone[i]).length/s.tasks.length*100);renderOverview();renderBoard();renderDailyPlan();persist()}));
   renderWaterfall();
 }
 function renderWaterfall(){
