@@ -208,6 +208,38 @@ function addPivot(type){
     reel:["First-two-second hook rewrite","Reworked the opening to lead with the payoff, surprising sound or a sharp question. Test the opening before abandoning the concept."]
   }[type];state.pivotLogs.push({title:data[0],detail:data[1],date:new Date().toISOString()});renderPivots();persist();toast("Recovery protocol logged.");
 }
+
+function renderDailyPlan(){
+ const host=$("dailyTaskAction");if(!host)return;
+ const pending=[];
+ state.songs.forEach(song=>(song.tasks||[]).forEach((task,i)=>{if(!song.taskDone?.[i]&&song.status!=="Released")pending.push({song:song,task:task,index:i})}));
+ const pick=pending[0];
+ if(!pick){$("dailyTitle").textContent="Choose a small creative rep";$("dailyAdvice").textContent="No cover milestone is waiting. Use a little time for an idea, a post or a stream hook.";host.textContent="All current cover milestones are complete.";return}
+ $("dailyTitle").textContent=pick.task;
+ $("dailyAdvice").textContent="A next step for "+pick.song.name+". "+(state.energyMode==="Low"?"Keep it small; ten minutes still counts.":"A focused block is enough. Stop when the task is done.");
+ host.innerHTML='<button class="btn smallbtn" id="completeDailyTask">Mark milestone complete</button>';
+ $("completeDailyTask").onclick=()=>{pick.song.taskDone=pick.song.taskDone||{};pick.song.taskDone[pick.index]=true;pick.song.progress=Math.round(pick.song.tasks.filter((_,i)=>pick.song.taskDone[i]).length/pick.song.tasks.length*100);renderSongs();renderOverview();renderDailyPlan();persist();toast("Milestone completed.")};
+}
+function renderBoard(){
+ const cols=["Planning","Pre-production","Tracking","Editing / Mixing","Ready to publish","Released","Delayed"];
+ $("productionBoard").innerHTML=cols.map(status=>'<div class="span-6"><h2>'+status+'</h2>'+state.songs.filter(s=>s.status===status).map(song=>'<div class="card" style="margin:8px 0"><div class="eyebrow">'+escapeHtml(song.releaseMonth)+' release</div><h3>'+escapeHtml(song.name)+'</h3><div class="progress"><i style="width:'+Math.max(0,Math.min(100,Number(song.progress)||0))+'%"></i></div><div class="small muted">'+(Number(song.progress)||0)+'% complete · '+song.tasks.filter((_,i)=>song.taskDone?.[i]).length+'/'+song.tasks.length+' milestones</div></div>').join('')+'</div>').join('');
+}
+function renderCalendar(){
+ state.contentItems=Array.isArray(state.contentItems)?state.contentItems:[];
+ const items=state.contentItems.slice().sort((a,b)=>(a.date||"").localeCompare(b.date||""));
+ $("contentCount").textContent=items.length+" planned";
+ $("contentList").innerHTML=items.length?items.map(item=>'<div class="card"><div class="row"><div><div class="eyebrow">'+escapeHtml(item.date||"No date")+' · '+escapeHtml(item.channel)+' · '+escapeHtml(item.format)+'</div><strong>'+escapeHtml(item.title)+'</strong></div><div class="row"><select data-item-status="'+item.id+'">'+["Planned","In progress","Ready","Published","Dropped"].map(v=>'<option '+(item.status===v?'selected':'')+'>'+v+'</option>').join('')+'</select><button class="btn smallbtn" data-item-remove="'+item.id+'">Remove</button></div></div></div>').join(''):'<div class="empty">Nothing planned yet. Add one idea when it feels useful.</div>';
+ document.querySelectorAll("[data-item-status]").forEach(el=>el.onchange=()=>{const x=state.contentItems.find(i=>i.id===el.dataset.itemStatus);x.status=el.value;renderCalendar();renderInsights();persist()});
+ document.querySelectorAll("[data-item-remove]").forEach(el=>el.onclick=()=>{state.contentItems=state.contentItems.filter(i=>i.id!==el.dataset.itemRemove);renderCalendar();renderInsights();persist()});
+}
+function renderInsights(){
+ const weeks=state.archivedWeeks||[],posts=(state.contentItems||[]).filter(x=>x.status==="Published").length;
+ const milestones=state.songs.reduce((n,s)=>n+s.tasks.filter((_,i)=>s.taskDone?.[i]).length,0);
+ const blocks=weeks.reduce((n,w)=>n+Number(w.progress?.musicProgress||0),0);
+ $("insightSummary").innerHTML=[["Cover milestones",milestones,"Completed across all covers"],["Posts published",posts,"From your content calendar"],["Weeks archived",weeks.length,"Your own week boundaries"],["Music blocks",blocks,"Across archived weeks"]].map(x=>'<div class="card span-3"><div class="metric-label">'+x[0]+'</div><div class="metric">'+x[1]+'</div><div class="metric-note">'+x[2]+'</div></div>').join('');
+ $("weekHistory").innerHTML=weeks.length?weeks.slice().reverse().slice(0,12).map(w=>'<div class="taskline"><strong>'+escapeHtml(w.label||"Flexible week")+'</strong><span class="muted small">'+new Date(w.date).toLocaleDateString()+'</span><span class="small">'+Object.entries(w.progress||{}).map(x=>x[0]+': '+x[1]).join(' · ')+'</span></div>').join(''):'<div class="empty">Archived weeks will appear here.</div>';
+}
+
 function renderChatContext(){
   const done=state.preSeason.filter(x=>x.done).length;
   const covers=state.songs.map(s=>`${s.name}: ${s.status}, ${s.progress}%`).join(" · ");
@@ -217,7 +249,7 @@ function renderChatContext(){
 }
 function escapeHtml(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function escapeAttr(v){return escapeHtml(v)}
-function renderAll(){setEnergy(state.energyMode||"Normal");renderOverview();renderLaunchpad();renderSongs();renderQuotas();renderStreams();renderPivots();renderChatContext();navigate(state.activeTab||"overview")}
+function renderAll(){state.contentItems=Array.isArray(state.contentItems)?state.contentItems:[];setEnergy(state.energyMode||"Normal");renderOverview();renderDailyPlan();renderBoard();renderCalendar();renderInsights();renderLaunchpad();renderSongs();renderQuotas();renderStreams();renderPivots();renderChatContext();navigate(state.activeTab||"overview")}
 function renderChat(){
   const log=$("chatLog");log.innerHTML=state.chatHistory.map(m=>`<div class="bubble ${m.role==="user"?"user":"assistant"}"><div class="role">${m.role==="user"?"You":"Studio Manager"}</div>${escapeHtml(m.content)}</div>`).join("");log.scrollTop=log.scrollHeight;
 }
@@ -238,9 +270,10 @@ async function sendChat(prefill){
   finally{btn.disabled=false;btn.textContent="Send ↗"}
 }
 document.querySelectorAll(".nav-btn").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.page)));
+$("addContent").onclick=()=>{const title=$("contentTitle").value.trim();if(!title){toast("Add a title first.");return}state.contentItems=state.contentItems||[];state.contentItems.push({id:"post-"+Date.now(),title:title,channel:$("contentChannel").value,date:$("contentDate").value,format:$("contentFormat").value,status:"Planned"});$("contentTitle").value="";renderCalendar();renderInsights();persist();toast("Added to the calendar.")};
 document.querySelectorAll("[data-energy]").forEach(b=>b.addEventListener("click",()=>setEnergy(b.dataset.energy)));
 document.querySelectorAll("[data-quick]").forEach(b=>b.addEventListener("click",()=>{const tasks={clip:"Capture one 15-second riff clip. Keep the best take, add a simple opening hook and stop.",dump:"Choose five photos from the desk, studio or week. Add one candid caption and publish without over-editing.",stream:"Run a bounded 60-minute desk stream with one chat decision every 10 minutes."};$("dailyTitle").textContent=b.textContent;$("dailyAdvice").textContent=tasks[b.dataset.quick];toast("Small-rep plan selected.")}));
-$("archiveWeek").onclick=()=>{state.archivedWeeks.push({label:weekText(),date:new Date().toISOString(),quotas:structuredClone(state.quotas),progress:structuredClone(state.weeklyProgress)});state.weeklyProgress={streams:0,shortForm:0,musicProgress:0,community:0};renderOverview();renderQuotas();persist();toast("Week archived. Fresh progress ledger started.")};
+$("archiveWeek").onclick=()=>{state.archivedWeeks.push({label:weekText(),date:new Date().toISOString(),quotas:structuredClone(state.quotas),progress:structuredClone(state.weeklyProgress)});state.weeklyProgress={streams:0,shortForm:0,musicProgress:0,community:0};renderOverview();renderQuotas();renderInsights();persist();toast("Week archived. Fresh progress ledger started.")};
 $("addBridge").onclick=()=>{const v=$("bridgeInput").value.trim();if(v){state.waterfall.bridgeIdeas.push(v);$("bridgeInput").value="";renderWaterfall();persist()}};
 $("addHook").onclick=()=>{const title=$("hookTitle").value.trim(),body=$("hookBody").value.trim();if(!title||!body){toast("Add both a title and an interactive premise.");return}state.streamHooks.push({title,body,date:new Date().toISOString()});$("hookTitle").value="";$("hookBody").value="";renderStreams();persist()};
 document.querySelectorAll("[data-protocol]").forEach(b=>b.addEventListener("click",()=>addPivot(b.dataset.protocol)));
