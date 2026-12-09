@@ -7,6 +7,11 @@ A local-first Electron desktop app for planning a 2027 content strategy across T
 - Low / Normal / High energy recommendations without assuming fixed weekdays.
 - Editable pre-season checklist and April / August / December cover milestones.
 - Five downstream short-form ideas per cover.
+- A next-step suggestion based on unfinished cover milestones and current energy.
+- A production board for seeing each cover's current stage.
+- A lightweight content calendar for planning posts and streams.
+- Progress notes summarising completed milestones, published posts and archived weeks.
+- Versioned local state migrations and recovery from damaged state files using retained backups.
 - Weekly quotas for streams, short-form posts, music progress and community engagement, with week archiving.
 - Four desk-friendly stream pillars, hook scratchpad and contingency/pivot logs.
 - Local JSON persistence, daily snapshots (30 retained), and import/export backups.
@@ -16,7 +21,7 @@ A local-first Electron desktop app for planning a 2027 content strategy across T
 ## Requirements and local development
 
 - Node.js 20+ and npm.
-- Windows or macOS for desktop builds.
+- Windows for the currently supported desktop installer.
 - Optional: Ollama with at least one model installed.
 
 ```bash
@@ -34,14 +39,13 @@ ollama pull llama3.2
 
 ```bash
 npm run dist:win
-npm run dist:mac
 ```
 
-Build each platform on its own OS. The GitHub Actions workflow does this automatically.
+The current GitHub Actions workflow builds the Windows installer.
 
 ## GitHub releases
 
-This repository is configured for owner `Cyvalis` and repo `cadence-studio`. The workflow at `.github/workflows/release.yml` runs when a version tag matching `v*` is pushed. It builds a Windows x64 NSIS installer and macOS DMG/ZIP, then attaches the assets and updater metadata to a GitHub Release.
+This repository is configured for owner `Cyvalis` and repo `cadence-studio`. The workflow at `.github/workflows/release.yml` runs when a version tag matching `v*` is pushed. It builds a Windows x64 NSIS installer and attaches the installer and updater metadata to a GitHub Release.
 
 To publish the next version:
 
@@ -54,7 +58,7 @@ git tag v1.0.2
 git push origin v1.0.2
 ```
 
-The workflow requires the repository Actions token to have Contents: write permission; this is declared in the workflow. Watch the **Actions** tab for both platform builds and the publish job.
+The workflow requires the repository Actions token to have Contents: write permission; this is declared in the workflow. Watch the **Actions** tab for the Windows build and publish job.
 
 ## Data and privacy
 
@@ -65,8 +69,6 @@ The renderer runs with Node integration disabled and context isolation enabled. 
 ## Update and distribution caveats
 
 - Packaged builds check GitHub Releases. Updates are downloaded only when requested by the updater flow; after download, restart to install.
-- macOS artifacts are currently unsigned and not notarized. Gatekeeper may block them; users may need to approve the app manually in macOS Privacy & Security. For seamless public distribution, configure Developer ID signing and notarization.
-- macOS auto-update generally requires signed application builds; treat macOS update support as unverified until signing/notarization is configured.
 - Windows installers are currently unsigned, so SmartScreen may show a warning.
 - Do not overwrite a published release. Increment the package version and use a new tag.
 

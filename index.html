@@ -36,6 +36,9 @@ input,select,textarea{width:100%;background:#141618;border:1px solid var(--line)
 .chat-compose{border-top:1px solid var(--line);padding-top:11px}.chat-compose textarea{min-height:78px;font-size:12px}.chat-actions{display:flex;justify-content:space-between;align-items:center;margin-top:7px}.hint{font-size:9px;color:var(--muted)}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#292d31;border:1px solid var(--line);padding:10px 16px;border-radius:6px;font-size:12px;z-index:9;display:none}
 @media(max-width:1280px){.app{grid-template-columns:190px minmax(420px,1fr) 300px}.workspace{padding:24px 22px}.span-3{grid-column:span 6}}
+
+:root{--bg:#e9e6df;--panel:#f4f1eb;--panel2:#ebe7df;--line:#d5cfc4;--ink:#292824;--muted:#77736b;--terra:#a85c42;--ochre:#a8874d;--sage:#627a65}
+body{background:var(--bg);color:var(--ink);font-family:Arial,Helvetica,sans-serif}.app{grid-template-columns:206px minmax(440px,1fr) 310px}.rail,.dock{background:#e3dfd7;border-color:var(--line)}.brand-mark{font-style:normal;color:#38352f}.eyebrow,.tag,.metric-label{text-transform:none;letter-spacing:.2px;font-size:12px}.metric{font:34px var(--serif);letter-spacing:-1px}.mono{font-family:Arial,Helvetica,sans-serif}.crumb,.date{letter-spacing:.2px;text-transform:none}.brand-sub{text-transform:none;letter-spacing:.7px}.pill{border:0;padding:0;color:#766e63}.brand-sub,.eyebrow,.tag,.metric-label,.crumb,.date,.pill,.field label,.hint{font-family:Arial,Helvetica,sans-serif;letter-spacing:.5px}.eyebrow,.tag,.metric-label{font-weight:600;color:#81796e}.energy{background:#efebe4;border-color:var(--line);border-radius:3px}.energy strong{color:var(--ink)}.seg button{border-radius:2px;font:11px Arial,sans-serif}.seg button.active{background:#eadbd2;border-color:#c8a18f;color:#75422f}.nav-btn{border-radius:2px;font-size:13px;color:#625e56}.nav-btn:hover,.nav-btn.active{background:#d8d2c8;color:#292824}.nav-btn.active{box-shadow:inset 2px 0 var(--terra)}h1,h2,h3{color:#302d28}.card{background:var(--panel);border-color:var(--line);border-radius:3px;box-shadow:none}.pill{border-radius:2px;text-transform:none;font-size:10px;letter-spacing:0}.btn{background:#e8e3da;color:#38352f;border-color:#cbc4b8;border-radius:2px;font-size:12px}.btn:hover{border-color:var(--terra);background:#eee8df}.btn.primary{background:#a85c42;border-color:#a85c42;color:#fffaf5}input,select,textarea{background:#faf8f3;border-color:#d4cec2;border-radius:2px;color:#302d28}input:focus,select:focus,textarea:focus{border-color:#a85c42}.progress{background:#ded9d0;border-radius:0}.progress>i{background:#74866f}.chip{background:#eee8df;border-color:#d3c8ba;color:#684b3d;border-radius:2px}.log-item{background:#eeebe4;border-color:#b89a69}.dock{padding:22px 17px}.dock-title{color:#302d28}.chat-context{background:#ebe7df;color:#6f695f;font:11px Arial,sans-serif;border-radius:2px}.bubble{border-radius:2px}.bubble.user{background:#eee1d8;border-color:#dfc8ba}.bubble.assistant{background:#f0ede7;border-color:#dfd9ce}@media(max-width:1100px){.app{grid-template-columns:180px minmax(360px,1fr)}.dock{display:none}}@media(max-width:760px){body{overflow:auto}.app{height:auto;min-height:100vh;display:block}.rail{padding:14px}.rail-foot{display:none}.rail nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.workspace{overflow:visible;padding:22px 16px}.grid{grid-template-columns:repeat(6,minmax(0,1fr))}.span-3,.span-4,.span-5,.span-6,.span-7,.span-8,.span-12{grid-column:span 6}}
 </style>
 </head>
 <body>
@@ -49,7 +52,7 @@ input,select,textarea{width:100%;background:#141618;border:1px solid var(--line)
     <button class="nav-btn" data-page="waterfall">03 &nbsp; 3-Cover Waterfall</button>
     <button class="nav-btn" data-page="quotas">04 &nbsp; Shift-Proof Quotas</button>
     <button class="nav-btn" data-page="streams">05 &nbsp; Desk Stream Lab</button>
-    <button class="nav-btn" data-page="recovery">06 &nbsp; Contingency & Pivots</button>
+    <button class="nav-btn" data-page="recovery">06 &nbsp; Contingency & Pivots</button><button class="nav-btn" data-page="board">07 &nbsp; Production board</button><button class="nav-btn" data-page="calendar">08 &nbsp; Content calendar</button><button class="nav-btn" data-page="insights">09 &nbsp; Progress notes</button>
     <button class="nav-btn" data-page="data">07 &nbsp; Local Data & GitHub</button>
   </nav>
   <div class="rail-foot">LOCAL-FIRST WORKSPACE<br><span id="saveState">● SAVED LOCALLY</span><br>NO FIXED WEEKDAYS REQUIRED</div>
@@ -67,7 +70,7 @@ input,select,textarea{width:100%;background:#141618;border:1px solid var(--line)
       <div class="card span-3"><div class="metric-label">Stream pillars</div><div class="metric">04</div><div class="metric-note">Desk-friendly, chat-first</div></div>
       <div class="card span-3"><div class="metric-label">Energy today</div><div class="metric accent" id="overviewEnergy">NORM</div><div class="metric-note" id="energyRecommendation">Choose your pace in the rail</div></div>
       <div class="card span-7"><div class="row"><div><div class="eyebrow">This week's pulse</div><h2>Progress without weekdays</h2></div><span class="pill" id="weekLabel">Current week</span></div><div id="overviewQuotas" class="stack"></div><div class="row" style="margin-top:12px"><span class="small muted">Reset or archive only when your personal week rolls over.</span><button class="btn smallbtn" id="archiveWeek">Archive week</button></div></div>
-      <div class="card span-5"><div class="eyebrow">Today's best next move</div><h2 id="dailyTitle">One small rep</h2><p class="muted" id="dailyAdvice">Choose a task that fits the energy you actually have.</p><div class="chips"><button class="chip" data-quick="clip">15-sec riff clip</button><button class="chip" data-quick="dump">5-photo dump</button><button class="chip" data-quick="stream">60-min desk stream</button></div></div>
+      <div class="card span-5"><div class="eyebrow">Today's best next move</div><h2 id="dailyTitle">One small rep</h2><p class="muted" id="dailyAdvice">Choose a task that fits the energy you actually have.</p><div class="chips"><button class="chip" data-quick="clip">Short clip</button><button class="chip" data-quick="dump">Photo post</button><button class="chip" data-quick="stream">Plan a stream</button></div><div id="dailyTaskAction" class="small muted"></div></div>
       <div class="card span-12"><div class="row"><div><div class="eyebrow">The 3-cover runway</div><h2>Three releases. One repeatable system.</h2></div><span class="pill">12–16 week waterfall</span></div><div class="grid" id="overviewSongs"></div></div>
     </div>
   </section>
@@ -106,8 +109,10 @@ input,select,textarea{width:100%;background:#141618;border:1px solid var(--line)
       <div class="card span-12"><div class="row"><h2>Pivot log</h2><span class="pill">Local record</span></div><div id="pivotList"></div></div>
     </div>
   </section>
-
-  <section class="page" id="page-data">
+<section class="page" id="page-board"><div class="eyebrow">What is moving, and what needs attention</div><h1>Production board</h1><p class="intro">A plain view of the three covers. Move each one forward as the work changes.</p><div id="productionBoard" class="grid"></div></section>
+<section class="page" id="page-calendar"><div class="eyebrow">A place for the next few posts</div><h1>Content calendar</h1><p class="intro">Keep a light record of what you intend to publish. Dates are suggestions, not obligations.</p><div class="card"><div class="grid"><div class="span-5 field"><label>Post or stream idea</label><input id="contentTitle" placeholder="A quick drum playthrough"></div><div class="span-3 field"><label>Channel</label><select id="contentChannel"><option>TikTok</option><option>Instagram</option><option>Twitch</option><option>YouTube</option><option>Other</option></select></div><div class="span-2 field"><label>Date</label><input type="date" id="contentDate"></div><div class="span-2 field"><label>Format</label><select id="contentFormat"><option>Reel / Short</option><option>Photo post</option><option>Livestream</option><option>Full cover</option><option>Behind the scenes</option></select></div></div><button class="btn primary" id="addContent">Add to calendar</button></div><div class="row" style="margin:22px 0 10px"><h2>Planned content</h2><span class="small muted" id="contentCount"></span></div><div id="contentList" class="stack"></div></section>
+<section class="page" id="page-insights"><div class="eyebrow">Look back without turning it into a scorecard</div><h1>Progress notes</h1><p class="intro">Notice what is sustainable, rather than punishing yourself for a quiet week.</p><div id="insightSummary" class="grid"></div><div class="card" style="margin-top:12px"><h2>Recent weeks</h2><div id="weekHistory"></div></div></section>
+<section class="page" id="page-data">
     <div class="eyebrow">Your data stays on this machine</div><h1>Local Data & GitHub</h1><p class="intro">Cadence Studio writes a JSON state file in Electron's user data directory and keeps up to 30 daily snapshots. Export backups before changing machines.</p>
     <div class="grid">
       <div class="card span-6"><div class="eyebrow">Local persistence</div><h2>State & backups</h2><p class="muted small">The app autosaves after changes. Daily rolling snapshots are created on launch and retained for 30 days.</p><div class="stack"><button class="btn" id="openFolder">Open local data folder</button><button class="btn" id="exportBackup">Export JSON backup</button><button class="btn" id="importBackup">Import / restore JSON backup</button></div><p class="small muted" id="dataMessage">Storage location is managed by Electron.</p></div>
@@ -136,6 +141,8 @@ input,select,textarea{width:100%;background:#141618;border:1px solid var(--line)
 const $ = id => document.getElementById(id);
 let state;
 let saveTimer;
+let saveRevision=0;
+let saving=false;
 const prompts = {
   weekly: "Run a compassionate weekly check-in. Compare my weekly quota progress with targets, celebrate evidence of progress, identify one bottleneck, and propose a realistic next action based on my shift energy.",
   hooks: "Create 5 strong first-two-second hooks and concise captions for a post-hardcore/progressive metalcore multi-instrument cover. Give variants for TikTok and Instagram Reels, with a natural CTA and no cringe engagement bait.",
@@ -148,9 +155,28 @@ const energyCopy = {
   High: ["High energy", "Use the momentum, protect tomorrow.", "HIGH", "Batch a meaningful recording block, a stream, or two short-form edits—then stop on purpose."]
 };
 function toast(message){const el=$("toast");el.textContent=message;el.style.display="block";setTimeout(()=>el.style.display="none",2600)}
-function persist(){clearTimeout(saveTimer);$("saveState").textContent="● SAVING…";saveTimer=setTimeout(async()=>{try{state=await window.cadence.saveState(state);$("saveState").textContent="● SAVED LOCALLY"}catch(e){$("saveState").textContent="● SAVE ERROR";toast(e.message)}},250)}
-function setEnergy(mode){state.energyMode=mode;document.querySelectorAll("[data-energy]").forEach(b=>b.classList.toggle("active",b.dataset.energy===mode));const c=energyCopy[mode];$("energyLabel").textContent=c[0];$("energyCopy").textContent=c[1];$("overviewEnergy").textContent=c[2];$("energyRecommendation").textContent=c[3];$("quotaEnergyTitle").textContent=c[0];renderRecommendations();renderChatContext();persist()}
-function navigate(page){state.activeTab=page;document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+page));document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===page));$("sectionName").textContent=({overview:"COMMAND OVERVIEW",launchpad:"PRE-2027 LAUNCHPAD",waterfall:"3-COVER WATERFALL",quotas:"SHIFT-PROOF QUOTAS",streams:"DESK STREAM LAB",recovery:"CONTINGENCY & PIVOTS",data:"LOCAL DATA & GITHUB"})[page];persist()}
+function persist(){
+  saveRevision++;
+  const requestedRevision=saveRevision;
+  clearTimeout(saveTimer);
+  $("saveState").textContent="● SAVING…";
+  saveTimer=setTimeout(async()=>{
+    if(saving)return;
+    saving=true;
+    try{
+      let savedRevision=requestedRevision;
+      while(savedRevision<=saveRevision){
+        const snapshot=JSON.parse(JSON.stringify(state));
+        await window.cadence.saveState(snapshot);
+        if(savedRevision===saveRevision){$("saveState").textContent="● SAVED LOCALLY";break;}
+        savedRevision=saveRevision;
+      }
+    }catch(e){$("saveState").textContent="● SAVE FAILED";toast("Could not save your changes: "+e.message);}
+    finally{saving=false;if(requestedRevision<saveRevision&&$("saveState").textContent!=="● SAVE FAILED")persist();}
+  },300);
+}
+function setEnergy(mode){state.energyMode=mode;document.querySelectorAll("[data-energy]").forEach(b=>b.classList.toggle("active",b.dataset.energy===mode));const c=energyCopy[mode];$("energyLabel").textContent=c[0];$("energyCopy").textContent=c[1];$("overviewEnergy").textContent=c[2];$("energyRecommendation").textContent=c[3];$("quotaEnergyTitle").textContent=c[0];renderRecommendations();renderDailyPlan();renderChatContext();persist()}
+function navigate(page){state.activeTab=page;document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+page));document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===page));$("sectionName").textContent=({overview:"COMMAND OVERVIEW",launchpad:"PRE-2027 LAUNCHPAD",waterfall:"3-COVER WATERFALL",quotas:"SHIFT-PROOF QUOTAS",streams:"DESK STREAM LAB",recovery:"CONTINGENCY & PIVOTS",data:"LOCAL DATA & GITHUB",board:"PRODUCTION BOARD",calendar:"CONTENT CALENDAR",insights:"PROGRESS NOTES"})[page];persist()}
 function weekText(){return state.currentWeek||"Flexible current week"}
 function quotaKeys(){return [["streams","Livestream sessions"],["shortForm","Short-form posts"],["musicProgress","Music progress blocks"],["community","Community / engagement reps"]]}
 function renderOverview(){
@@ -167,9 +193,9 @@ function renderLaunchpad(){
 function renderSongs(){
   $("songEditor").innerHTML=state.songs.map((s,i)=>`<div class="card song"><div class="row"><div><div class="eyebrow">Cover 0${i+1} · ${s.releaseMonth} 2027</div><h2>${escapeHtml(s.name)}</h2></div><span class="pill">${escapeHtml(s.status)}</span></div><div class="grid"><div class="span-5"><div class="field"><label>Song / artist name</label><input data-song-name="${s.id}" value="${escapeAttr(s.name)}"></div><div class="field"><label>Status</label><select data-song-status="${s.id}">${["Planning","Pre-production","Tracking","Editing / Mixing","Ready to publish","Released","Delayed"].map(v=>`<option ${s.status===v?"selected":""}>${v}</option>`).join("")}</select></div><div class="field"><label>Overall progress · %</label><input type="number" min="0" max="100" data-song-progress="${s.id}" value="${Number(s.progress)||0}"></div></div><div class="span-7"><div class="eyebrow">Production milestones</div>${s.tasks.map((task,j)=>`<label class="taskline"><input type="checkbox" data-song-task="${s.id}" data-task-index="${j}" ${s.taskDone?.[j]?"checked":""}><span>${escapeHtml(task)}</span></label>`).join("")}</div></div></div>`).join("");
   document.querySelectorAll("[data-song-name]").forEach(el=>el.addEventListener("change",()=>{let s=state.songs.find(x=>x.id===el.dataset.songName);s.name=el.value;renderOverview();persist()}));
-  document.querySelectorAll("[data-song-status]").forEach(el=>el.addEventListener("change",()=>{state.songs.find(x=>x.id===el.dataset.songStatus).status=el.value;renderSongs();renderOverview();persist()}));
-  document.querySelectorAll("[data-song-progress]").forEach(el=>el.addEventListener("change",()=>{state.songs.find(x=>x.id===el.dataset.songProgress).progress=Math.max(0,Math.min(100,Number(el.value)||0));renderOverview();persist()}));
-  document.querySelectorAll("[data-song-task]").forEach(el=>el.addEventListener("change",()=>{let s=state.songs.find(x=>x.id===el.dataset.songTask);s.taskDone=s.taskDone||{};s.taskDone[el.dataset.taskIndex]=el.checked;persist()}));
+  document.querySelectorAll("[data-song-status]").forEach(el=>el.addEventListener("change",()=>{state.songs.find(x=>x.id===el.dataset.songStatus).status=el.value;renderSongs();renderOverview();renderBoard();persist()}));
+  document.querySelectorAll("[data-song-progress]").forEach(el=>el.addEventListener("change",()=>{state.songs.find(x=>x.id===el.dataset.songProgress).progress=Math.max(0,Math.min(100,Number(el.value)||0));renderOverview();renderBoard();renderDailyPlan();persist()}));
+  document.querySelectorAll("[data-song-task]").forEach(el=>el.addEventListener("change",()=>{let s=state.songs.find(x=>x.id===el.dataset.songTask);s.taskDone=s.taskDone||{};s.taskDone[el.dataset.taskIndex]=el.checked;s.progress=Math.round(s.tasks.filter((_,i)=>s.taskDone[i]).length/s.tasks.length*100);renderOverview();renderBoard();renderDailyPlan();persist()}));
   renderWaterfall();
 }
 function renderWaterfall(){
@@ -203,6 +229,39 @@ function addPivot(type){
     reel:["First-two-second hook rewrite","Reworked the opening to lead with the payoff, surprising sound or a sharp question. Test the opening before abandoning the concept."]
   }[type];state.pivotLogs.push({title:data[0],detail:data[1],date:new Date().toISOString()});renderPivots();persist();toast("Recovery protocol logged.");
 }
+
+function renderDailyPlan(){
+ const host=$("dailyTaskAction");if(!host)return;
+ const pending=[];
+ state.songs.forEach(song=>(song.tasks||[]).forEach((task,i)=>{if(!song.taskDone?.[i]&&song.status!=="Released")pending.push({song:song,task:task,index:i})}));
+ const pick=pending[0];
+ if(!pick){$("dailyTitle").textContent="Choose a small creative rep";$("dailyAdvice").textContent="No cover milestone is waiting. Use a little time for an idea, a post or a stream hook.";host.textContent="All current cover milestones are complete.";return}
+ $("dailyTitle").textContent=pick.task;
+ $("dailyAdvice").textContent="A next step for "+pick.song.name+". "+(state.energyMode==="Low"?"Keep it small; ten minutes still counts.":"A focused block is enough. Stop when the task is done.");
+ host.innerHTML='<button class="btn smallbtn" id="completeDailyTask">Mark milestone complete</button>';
+ $("completeDailyTask").onclick=()=>{pick.song.taskDone=pick.song.taskDone||{};pick.song.taskDone[pick.index]=true;pick.song.progress=Math.round(pick.song.tasks.filter((_,i)=>pick.song.taskDone[i]).length/pick.song.tasks.length*100);renderSongs();renderOverview();renderBoard();renderDailyPlan();persist();toast("Milestone completed.")};
+}
+function renderBoard(){
+ const cols=["Queued","Planning","Pre-production","Tracking","Editing / Mixing","Ready to publish","Released","Delayed"];
+ $("productionBoard").innerHTML=cols.map(status=>'<div class="span-6"><h2>'+status+'</h2>'+state.songs.filter(s=>s.status===status).map(song=>'<div class="card" style="margin:8px 0"><div class="eyebrow">'+escapeHtml(song.releaseMonth)+' release</div><h3>'+escapeHtml(song.name)+'</h3><div class="progress"><i style="width:'+Math.max(0,Math.min(100,Number(song.progress)||0))+'%"></i></div><div class="small muted">'+(Number(song.progress)||0)+'% complete · '+song.tasks.filter((_,i)=>song.taskDone?.[i]).length+'/'+song.tasks.length+' milestones</div><div class="field"><label>Move stage</label><select data-board-stage="'+song.id+'">'+cols.map(v=>'<option '+(song.status===v?'selected':'')+'>'+v+'</option>').join('')+'</select></div></div>').join('')+'</div>').join('');
+ document.querySelectorAll("[data-board-stage]").forEach(el=>el.onchange=()=>{const song=state.songs.find(x=>x.id===el.dataset.boardStage);song.status=el.value;renderBoard();renderOverview();persist()});
+}
+function renderCalendar(){
+ state.contentItems=Array.isArray(state.contentItems)?state.contentItems:[];
+ const items=state.contentItems.slice().sort((a,b)=>(a.date||"").localeCompare(b.date||""));
+ $("contentCount").textContent=items.length+" planned";
+ $("contentList").innerHTML=items.length?items.map(item=>'<div class="card"><div class="row"><div><div class="eyebrow">'+escapeHtml(item.date||"No date")+' · '+escapeHtml(item.channel)+' · '+escapeHtml(item.format)+'</div><strong>'+escapeHtml(item.title)+'</strong></div><div class="row"><select data-item-status="'+item.id+'">'+["Planned","In progress","Ready","Published","Dropped"].map(v=>'<option '+(item.status===v?'selected':'')+'>'+v+'</option>').join('')+'</select><button class="btn smallbtn" data-item-remove="'+item.id+'">Remove</button></div></div></div>').join(''):'<div class="empty">Nothing planned yet. Add one idea when it feels useful.</div>';
+ document.querySelectorAll("[data-item-status]").forEach(el=>el.onchange=()=>{const x=state.contentItems.find(i=>i.id===el.dataset.itemStatus);x.status=el.value;renderCalendar();renderInsights();persist()});
+ document.querySelectorAll("[data-item-remove]").forEach(el=>el.onclick=()=>{state.contentItems=state.contentItems.filter(i=>i.id!==el.dataset.itemRemove);renderCalendar();renderInsights();persist()});
+}
+function renderInsights(){
+ const weeks=state.archivedWeeks||[],posts=(state.contentItems||[]).filter(x=>x.status==="Published").length;
+ const milestones=state.songs.reduce((n,s)=>n+s.tasks.filter((_,i)=>s.taskDone?.[i]).length,0);
+ const blocks=weeks.reduce((n,w)=>n+Number(w.progress?.musicProgress||0),0);
+ $("insightSummary").innerHTML=[["Cover milestones",milestones,"Completed across all covers"],["Posts published",posts,"From your content calendar"],["Weeks archived",weeks.length,"Your own week boundaries"],["Music blocks",blocks,"Across archived weeks"]].map(x=>'<div class="card span-3"><div class="metric-label">'+x[0]+'</div><div class="metric">'+x[1]+'</div><div class="metric-note">'+x[2]+'</div></div>').join('');
+ $("weekHistory").innerHTML=weeks.length?weeks.slice().reverse().slice(0,12).map(w=>'<div class="taskline"><strong>'+escapeHtml(w.label||"Flexible week")+'</strong><span class="muted small">'+new Date(w.date).toLocaleDateString()+'</span><span class="small">'+Object.entries(w.progress||{}).map(x=>x[0]+': '+x[1]).join(' · ')+'</span></div>').join(''):'<div class="empty">Archived weeks will appear here.</div>';
+}
+
 function renderChatContext(){
   const done=state.preSeason.filter(x=>x.done).length;
   const covers=state.songs.map(s=>`${s.name}: ${s.status}, ${s.progress}%`).join(" · ");
@@ -212,7 +271,7 @@ function renderChatContext(){
 }
 function escapeHtml(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function escapeAttr(v){return escapeHtml(v)}
-function renderAll(){setEnergy(state.energyMode||"Normal");renderOverview();renderLaunchpad();renderSongs();renderQuotas();renderStreams();renderPivots();renderChatContext();navigate(state.activeTab||"overview")}
+function renderAll(){state.contentItems=Array.isArray(state.contentItems)?state.contentItems:[];setEnergy(state.energyMode||"Normal");renderOverview();renderDailyPlan();renderBoard();renderCalendar();renderInsights();renderLaunchpad();renderSongs();renderQuotas();renderStreams();renderPivots();renderChatContext();navigate(state.activeTab||"overview")}
 function renderChat(){
   const log=$("chatLog");log.innerHTML=state.chatHistory.map(m=>`<div class="bubble ${m.role==="user"?"user":"assistant"}"><div class="role">${m.role==="user"?"You":"Studio Manager"}</div>${escapeHtml(m.content)}</div>`).join("");log.scrollTop=log.scrollHeight;
 }
@@ -233,9 +292,10 @@ async function sendChat(prefill){
   finally{btn.disabled=false;btn.textContent="Send ↗"}
 }
 document.querySelectorAll(".nav-btn").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.page)));
+$("addContent").onclick=()=>{const title=$("contentTitle").value.trim();if(!title){toast("Add a title first.");return}state.contentItems=state.contentItems||[];state.contentItems.push({id:"post-"+Date.now(),title:title,channel:$("contentChannel").value,date:$("contentDate").value,format:$("contentFormat").value,status:"Planned"});$("contentTitle").value="";renderCalendar();renderInsights();persist();toast("Added to the calendar.")};
 document.querySelectorAll("[data-energy]").forEach(b=>b.addEventListener("click",()=>setEnergy(b.dataset.energy)));
 document.querySelectorAll("[data-quick]").forEach(b=>b.addEventListener("click",()=>{const tasks={clip:"Capture one 15-second riff clip. Keep the best take, add a simple opening hook and stop.",dump:"Choose five photos from the desk, studio or week. Add one candid caption and publish without over-editing.",stream:"Run a bounded 60-minute desk stream with one chat decision every 10 minutes."};$("dailyTitle").textContent=b.textContent;$("dailyAdvice").textContent=tasks[b.dataset.quick];toast("Small-rep plan selected.")}));
-$("archiveWeek").onclick=()=>{state.archivedWeeks.push({label:weekText(),date:new Date().toISOString(),quotas:structuredClone(state.quotas),progress:structuredClone(state.weeklyProgress)});state.weeklyProgress={streams:0,shortForm:0,musicProgress:0,community:0};renderOverview();renderQuotas();persist();toast("Week archived. Fresh progress ledger started.")};
+$("archiveWeek").onclick=()=>{state.archivedWeeks.push({label:weekText(),date:new Date().toISOString(),quotas:structuredClone(state.quotas),progress:structuredClone(state.weeklyProgress)});state.weeklyProgress={streams:0,shortForm:0,musicProgress:0,community:0};renderOverview();renderQuotas();renderInsights();persist();toast("Week archived. Fresh progress ledger started.")};
 $("addBridge").onclick=()=>{const v=$("bridgeInput").value.trim();if(v){state.waterfall.bridgeIdeas.push(v);$("bridgeInput").value="";renderWaterfall();persist()}};
 $("addHook").onclick=()=>{const title=$("hookTitle").value.trim(),body=$("hookBody").value.trim();if(!title||!body){toast("Add both a title and an interactive premise.");return}state.streamHooks.push({title,body,date:new Date().toISOString()});$("hookTitle").value="";$("hookBody").value="";renderStreams();persist()};
 document.querySelectorAll("[data-protocol]").forEach(b=>b.addEventListener("click",()=>addPivot(b.dataset.protocol)));
