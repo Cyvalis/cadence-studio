@@ -7,6 +7,11 @@ A local-first Electron desktop app for planning a 2027 content strategy across T
 - Low / Normal / High energy recommendations without assuming fixed weekdays.
 - Editable pre-season checklist and April / August / December cover milestones.
 - Five downstream short-form ideas per cover.
+- A next-step suggestion based on unfinished cover milestones and current energy.
+- A production board for seeing each cover's current stage.
+- A lightweight content calendar for planning posts and streams.
+- Progress notes summarising completed milestones, published posts and archived weeks.
+- Versioned local state migrations and recovery from damaged state files using retained backups.
 - Weekly quotas for streams, short-form posts, music progress and community engagement, with week archiving.
 - Four desk-friendly stream pillars, hook scratchpad and contingency/pivot logs.
 - Local JSON persistence, daily snapshots (30 retained), and import/export backups.
