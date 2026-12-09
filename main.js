@@ -257,5 +257,9 @@ ipcMain.handle("updates:check", async () => {
   await autoUpdater.checkForUpdates();
   return updateState;
 });
+ipcMain.handle("updates:download", async () => {
+  setUpdate("downloading", "Downloading update…");
+  return autoUpdater.downloadUpdate();
+});
 ipcMain.handle("updates:install", () => autoUpdater.quitAndInstall());
 ipcMain.handle("app:version", () => app.getVersion());
