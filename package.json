@@ -1,9 +1,9 @@
 {
   "name": "cadence-studio",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A local-first content strategy studio for Twitch, TikTok and Instagram.",
-  "main": "src/main.js",
-  "author": "YOUR_NAME",
+  "main": "main.js",
+  "author": "Cyvalis",
   "license": "MIT",
   "scripts": {
     "start": "electron .",
@@ -28,9 +28,10 @@
       "output": "release"
     },
     "files": [
-      "src/**/*",
-      "package.json",
-      "!**/*.map"
+      "main.js",
+      "preload.js",
+      "index.html",
+      "package.json"
     ],
     "publish": [
       {
@@ -56,12 +57,9 @@
       "createStartMenuShortcut": true
     },
     "mac": {
-      "category": "public.app-category.music",
+      "category": "public.app-category.productivity",
       "target": ["dmg", "zip"],
       "artifactName": "${productName}-${version}-macOS-${arch}.${ext}"
-    },
-    "dmg": {
-      "sign": false
     }
   }
 }
