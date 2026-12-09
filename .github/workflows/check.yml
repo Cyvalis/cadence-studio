@@ -1,0 +1,43 @@
+name: Check and build Cadence Studio
+
+on:
+  push:
+    branches:
+      - main
+      - studio-refinement
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Check Electron process files
+        run: |
+          node --check main.js
+          node --check preload.js
+      - name: Check renderer JavaScript syntax
+        shell: pwsh
+        run: |
+          @'
+          const fs = require("node:fs");
+          const html = fs.readFileSync("index.html", "utf8");
+          const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
+          if (!scripts.length) throw new Error("No renderer script found");
+          for (const script of scripts) new Function(script[1]);
+          console.log("Renderer JavaScript syntax is valid");
+          '@ | Set-Content -Path check-renderer.cjs
+          node check-renderer.cjs
+      - name: Build Windows installer
+        run: npx electron-builder --win nsis --x64 --publish never
