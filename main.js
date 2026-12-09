@@ -106,7 +106,7 @@ async function readState() {
   } catch (error) {
     const stamp = new Date().toISOString().replace(/[:.]/g, "-");
     await fs.rename(p.state, path.join(p.backups, "cadence-corrupt-" + stamp + ".json")).catch(() => {});
-    const backups = (await fs.readdir(p.backups)).filter(n => /^cadence-\\d{4}-\\d{2}-\\d{2}\\.json$/.test(n)).sort().reverse();
+    const backups = (await fs.readdir(p.backups)).filter(n => n === "cadence-last-good.json" || /^cadence-\\d{4}-\\d{2}-\\d{2}\\.json$/.test(n)).sort((a, b) => a === "cadence-last-good.json" ? -1 : b === "cadence-last-good.json" ? 1 : b.localeCompare(a));
     for (const name of backups) {
       try {
         const backup = JSON.parse(await fs.readFile(path.join(p.backups, name), "utf8"));
