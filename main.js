@@ -15,7 +15,7 @@ let mainWindow;
 let updateState = { status: "idle", message: "Updates not checked yet" };
 
 const DEFAULT_STATE = {
-  schemaVersion: 1,
+  schemaVersion: 2,
   updatedAt: null,
   energyMode: "Normal",
   currentWeek: "",
@@ -54,6 +54,7 @@ const DEFAULT_STATE = {
   streamHooks: [],
   pivotLogs: [],
   chatHistory: [],
+  contentItems: [],
   streamPillars: [
     { name: "Silly Incremental / Clicker Games", detail: "Low-focus, high-chat beat-the-clock challenges. Nodebuster, Digseum, The Gnorp Apologue, Rusty's Retirement." },
     { name: "Watch Me Cook a Cover", detail: "60–90 minute Pro Tools tracking or mixing sessions. Let chat pick takes, tones and arrangement choices." },
@@ -81,20 +82,54 @@ async function ensureStorage() {
   }
 }
 
+function migrateState(parsed) {
+  const state = { ...structuredClone(DEFAULT_STATE), ...parsed };
+  state.schemaVersion = 2;
+  state.contentItems = Array.isArray(state.contentItems) ? state.contentItems : [];
+  state.songs = Array.isArray(state.songs) ? state.songs.map(song => ({
+    ...song,
+    taskDone: song.taskDone && typeof song.taskDone === "object" ? song.taskDone : {}
+  })) : structuredClone(DEFAULT_STATE.songs);
+  state.archivedWeeks = Array.isArray(state.archivedWeeks) ? state.archivedWeeks : [];
+  return state;
+}
+
 async function readState() {
   await ensureStorage();
+  const p = dataPaths();
   try {
-    return JSON.parse(await fs.readFile(dataPaths().state, "utf8"));
-  } catch {
-    return structuredClone(DEFAULT_STATE);
+    const parsed = JSON.parse(await fs.readFile(p.state, "utf8"));
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("Invalid state file");
+    const migrated = migrateState(parsed);
+    if (parsed.schemaVersion !== 2) await writeState(migrated);
+    return migrated;
+  } catch (error) {
+    const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+    await fs.rename(p.state, path.join(p.backups, "cadence-corrupt-" + stamp + ".json")).catch(() => {});
+    const backups = (await fs.readdir(p.backups)).filter(n => /^cadence-\\d{4}-\\d{2}-\\d{2}\\.json$/.test(n)).sort().reverse();
+    for (const name of backups) {
+      try {
+        const backup = JSON.parse(await fs.readFile(path.join(p.backups, name), "utf8"));
+        if (backup && typeof backup === "object" && Array.isArray(backup.songs)) {
+          const restored = migrateState(backup);
+          await writeState(restored);
+          return restored;
+        }
+      } catch {}
+    }
+    const fresh = structuredClone(DEFAULT_STATE);
+    await writeState(fresh);
+    return fresh;
   }
 }
 
 async function writeState(state) {
   await ensureStorage();
-  const safe = { ...state, schemaVersion: 1, updatedAt: new Date().toISOString() };
+  if (!state || typeof state !== "object" || Array.isArray(state)) throw new Error("Invalid application state.");
+  const safe = { ...migrateState(state), schemaVersion: 2, updatedAt: new Date().toISOString() };
   const p = dataPaths();
   const temp = `${p.state}.tmp`;
+  try { await fs.copyFile(p.state, path.join(p.backups, "cadence-last-good.json")); } catch {}
   await fs.writeFile(temp, JSON.stringify(safe, null, 2), "utf8");
   await fs.rename(temp, p.state);
   return safe;
@@ -230,10 +265,10 @@ ipcMain.handle("storage:import", async () => {
   });
   if (result.canceled || !result.filePaths[0]) return { canceled: true };
   const parsed = JSON.parse(await fs.readFile(result.filePaths[0], "utf8"));
-  if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.songs) || !parsed.quotas) {
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed) || !Array.isArray(parsed.songs) || !parsed.quotas || typeof parsed.quotas !== "object") {
     throw new Error("This file does not look like a Cadence Studio backup.");
   }
-  await writeState({ ...structuredClone(DEFAULT_STATE), ...parsed });
+  await writeState(migrateState(parsed));
   return { canceled: false, state: await readState() };
 });
 ipcMain.handle("ollama:models", async () => {
